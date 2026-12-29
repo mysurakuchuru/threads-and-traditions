@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threads and Traditions — Operations</title>
+<style>
+:root{--ivory:#FFF8EE;--maroon:#5C1A24;--gold:#C9973F;--ink:#2B1A1E;--muted:#7A6560;--line:#E7D8C3;--card:#FFFDF8;--ok:#2E7D4F;--warn:#B26A00;--bad:#B4235A}
+*{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--maroon);color:var(--ivory);padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-family:Georgia,'Playfair Display',serif;font-size:1.6rem;margin:0;font-weight:600}
+h1 em{color:var(--gold)} .sub{opacity:.8;font-size:.85rem}
+.pill{border:1px solid var(--gold);border-radius:999px;padding:5px 14px;font-size:.8rem;font-weight:700}
+.pill.live{color:#9BE3B8}.pill.demo{color:#FFD98A}
+button,.btn{background:var(--gold);color:#fff;border:0;border-radius:6px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:.88rem}
+button.ghost{background:transparent;border:1px solid var(--gold);color:var(--maroon)}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+h2{font-family:Georgia,serif;color:var(--maroon);margin:34px 0 12px;font-size:1.35rem;border-bottom:2px solid var(--gold);padding-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stat b{font-size:1.7rem;color:var(--maroon);display:block;font-family:Georgia,serif}
+.stat span{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:.9rem}
+th{color:var(--maroon);text-transform:uppercase;font-size:.7rem;letter-spacing:.1em}
+select,input{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#FFFBF3;font-size:.88rem;max-width:100%}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:700;background:#F6E8D2;color:var(--maroon)}
+.badge.shipped,.badge.delivered{background:#FCE8D5;color:var(--warn)}
+.badge.returned,.badge.ready,.badge.confirmed{background:#DFF2E4;color:var(--ok)}
+.badge.cancelled{background:#FBE3EC;color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pcard img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 0;display:block;background:#F6E8D2}
+.pcard .b{padding:10px 12px}.pcard h3{margin:0 0 2px;font-size:.92rem}
+.pcard .cat{color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em}
+.pcard .row{display:flex;gap:6px;margin-top:8px}.pcard input{width:70px}.pcard select{flex:1}
+.empty{padding:22px;color:var(--muted)}
+.note{background:#F6E8D2;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:.9rem}
+code{background:#fff;padding:1px 6px;border-radius:4px}
+@media(max-width:640px){h1{font-size:1.25rem}main{padding:14px 10px 40px}}
+</style></head><body>
+<header>
+  <div><h1>Threads <em>and</em> Traditions — Operations</h1><div class="sub">Reservations · inventory · USPS shipping · returns &amp; cleaning</div></div>
+  <div style="display:flex;gap:10px;align-items:center"><span class="pill demo" id="sync-pill">Demo mode</span><button id="refresh">↻ Refresh</button></div>
+</header>
+<main>
+  <div class="note" id="demo-note" style="display:none"><strong>DEMO mode.</strong> No Supabase configured yet — showing sample data saved in this browser only. To go live: create a Supabase project, run <code>supabase-schema.sql</code> in its SQL editor, then paste the project URL + anon key into <code>config.js</code> and redeploy. The storefront and this dashboard then sync through the same tables.</div>
+
+  <h2>Overview</h2>
+  <div class="stats" id="stats"></div>
+
+  <h2>Reservations</h2>
+  <div class="wrap"><table><thead><tr><th>Customer</th><th>Outfit</th><th>Event</th><th>Size / Days</th><th>Shipping</th><th>Total</th><th>Status</th></tr></thead><tbody id="bookings"></tbody></table><div class="empty" id="bookings-empty" style="display:none">No reservations yet — new storefront bookings will appear here.</div></div>
+
+  <h2>Shipping queue <span style="font-size:.8rem;color:var(--muted)">(USPS · flat round-trip: Standard $29.95 · Express $47.95 · Rush $84.95 · return label in box)</span></h2>
+  <div class="wrap"><table><thead><tr><th>Order</th><th>Needs</th><th>Method / Fee</th><th>Tracking (out)</th><th>Tracking (return)</th><th></th></tr></thead><tbody id="shipq"></tbody></table><div class="empty" id="shipq-empty" style="display:none">Nothing to ship. Confirmed/packed orders needing labels will queue here.</div></div>
+
+  <h2>Returns &amp; cleaning</h2>
+  <div class="wrap"><table><thead><tr><th>Outfit</th><th>Customer</th><th>Event date</th><th>Status</th><th></th></tr></thead><tbody id="returns"></tbody></table><div class="empty" id="returns-empty" style="display:none">No returns in flight.</div></div>
+
+  <h2>Inventory <span style="font-size:.8rem;color:var(--muted)">(edit price / status — saves to sync layer)</span></h2>
+  <div class="grid" id="inventory"></div>
+</main>
+<script src="config.js"></script>
+<script>
+var SEED_PRODUCTS = [{"id": "violet-half-saree-set", "name": "Violet Half-Saree Set", "category": "Half-Sarees", "price": 89, "image": "img-06.jpg", "status": "available"}, {"id": "cream-silk-sherwani", "name": "Cream Silk Sherwani", "category": "Men", "price": 99, "image": "img-07.jpg", "status": "available"}, {"id": "couple-s-celebration-set", "name": "Couple's Celebration Set", "category": "Family Matching Sets", "price": 149, "image": "img-08.jpg", "status": "available"}, {"id": "navy-bandhgala-jacket-set", "name": "Navy Bandhgala Jacket Set", "category": "Men", "price": 89, "image": "img-09.jpg", "status": "available"}, {"id": "teal-floral-half-saree", "name": "Teal Floral Half-Saree", "category": "Half-Sarees", "price": 79, "image": "img-10.jpg", "status": "available"}, {"id": "olive-gold-border-saree", "name": "Olive Gold-Border Saree", "category": "Sarees", "price": 79, "image": "img-11.jpg", "status": "available"}, {"id": "kids-celebration-set", "name": "Kids' Celebration Set", "category": "Kids", "price": 35, "image": "img-12.jpg", "status": "available"}, {"id": "scarlet-brocade-kurta", "name": "Scarlet Brocade Kurta", "category": "Men", "price": 49, "image": "img-13.jpg", "status": "available"}, {"id": "mint-blossom-lehenga", "name": "Mint Blossom Lehenga", "category": "Lehengas", "price": 75, "image": "img-14.jpg", "status": "available"}, {"id": "noir-elephant-print-lehenga", "name": "Noir Elephant-Print Lehenga", "category": "Lehengas", "price": 85, "image": "img-15.jpg", "status": "available"}, {"id": "emerald-scarlet-half-saree", "name": "Emerald & Scarlet Half-Saree", "category": "Half-Sarees", "price": 85, "image": "img-17.jpg", "status": "available"}, {"id": "mehndi-gold-half-saree", "name": "Mehndi Gold Half-Saree", "category": "Half-Sarees", "price": 89, "image": "img-18.jpg", "status": "available"}, {"id": "ivory-festive-kurta-set", "name": "Ivory Festive Kurta Set", "category": "Men", "price": 45, "image": "img-19.jpg", "status": "available"}, {"id": "rani-pink-sharara-set", "name": "Rani Pink Sharara Set", "category": "Sharara Sets", "price": 85, "image": "img-20.jpg", "status": "available"}, {"id": "marigold-lace-lehenga", "name": "Marigold Lace Lehenga", "category": "Lehengas", "price": 89, "image": "img-21.jpg", "status": "available"}, {"id": "heritage-silk-saree", "name": "Heritage Silk Saree", "category": "Sarees", "price": 69, "image": "img-22.jpg", "status": "available"}, {"id": "scarlet-sequin-lehenga", "name": "Scarlet Sequin Lehenga", "category": "Lehengas", "price": 95, "image": "img-23.jpg", "status": "available"}, {"id": "paisley-festive-kurta", "name": "Paisley Festive Kurta", "category": "Men", "price": 45, "image": "img-24.jpg", "status": "available"}, {"id": "powder-blue-kurta-set", "name": "Powder-Blue Kurta Set", "category": "Men", "price": 49, "image": "img-25.jpg", "status": "available"}, {"id": "father-son-kurta-set", "name": "Father & Son Kurta Set", "category": "Family Matching Sets", "price": 75, "image": "img-26.jpg", "status": "available"}, {"id": "matching-kurta-duo", "name": "Matching Kurta Duo", "category": "Family Matching Sets", "price": 85, "image": "img-27.jpg", "status": "available"}, {"id": "lavender-blossom-lehenga", "name": "Lavender Blossom Lehenga", "category": "Lehengas", "price": 89, "image": "img-35.jpg", "status": "available"}, {"id": "peacock-garden-half-saree", "name": "Peacock Garden Half-Saree", "category": "Half-Sarees", "price": 89, "image": "img-36.jpg", "status": "available"}, {"id": "olive-festive-kurta-set", "name": "Olive Festive Kurta Set", "category": "Men", "price": 49, "image": "img-37.jpg", "status": "available"}, {"id": "ivory-groom-sherwani-set", "name": "Ivory Groom Sherwani Set", "category": "Men", "price": 109, "image": "img-38.jpg", "status": "available"}, {"id": "peacock-blue-half-saree", "name": "Peacock Blue Half-Saree", "category": "Half-Sarees", "price": 85, "image": "img-39.jpg", "status": "available"}, {"id": "mint-festive-kurta-set", "name": "Mint Festive Kurta Set", "category": "Men", "price": 49, "image": "img-40.jpg", "status": "available"}, {"id": "scarlet-brocade-lehenga", "name": "Scarlet Brocade Lehenga", "category": "Lehengas", "price": 95, "image": "img-41.jpg", "status": "available"}, {"id": "ivory-mustard-half-saree", "name": "Ivory Mustard Half-Saree", "category": "Half-Sarees", "price": 89, "image": "img-42.jpg", "status": "available"}, {"id": "rani-pink-silk-saree", "name": "Rani Pink Silk Saree", "category": "Sarees", "price": 85, "image": "img-43.jpg", "status": "available"}];
+var STATUSES=["new","confirmed","packed","shipped","delivered","returned","cleaning","ready","cancelled"];
+var LABEL={new:"New",confirmed:"Confirmed",packed:"Packed",shipped:"Shipped",delivered:"Delivered",returned:"Returned",cleaning:"Cleaning",ready:"Ready",cancelled:"Cancelled"};
+var CFG=window.TT_CONFIG||{}, LIVE=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+var state={products:[],bookings:[]};
+function $(s){return document.querySelector(s)}
+function money(n){return "$"+Number(n||0).toFixed(2)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---------- demo store ---------- */
+function demoSeed(){
+  var d=new Date(), f=function(off){var x=new Date(d);x.setDate(x.getDate()+off);return x.toISOString().slice(0,10)};
+  return {products:JSON.parse(JSON.stringify(SEED_PRODUCTS)),bookings:[
+    {id:"demo-1",product_name:"Lavender Blossom Lehenga",customer_name:"DEMO — Priya S.",customer_email:"demo@example.com",event_date:f(9),rental_days:4,size:"Women M",shipping_method:"standard",shipping_fee:29.95,rental_total:89,total:118.95,status:"new",tracking_out:"",tracking_return:""},
+    {id:"demo-2",product_name:"Ivory Groom Sherwani Set",customer_name:"DEMO — Arjun M.",customer_email:"demo@example.com",event_date:f(4),rental_days:7,size:"Men L",shipping_method:"express",shipping_fee:47.95,rental_total:164,total:211.95,status:"packed",tracking_out:"",tracking_return:""},
+    {id:"demo-3",product_name:"Rani Pink Silk Saree",customer_name:"DEMO — Kavya R.",customer_email:"demo@example.com",event_date:f(-3),rental_days:4,size:"Women M",shipping_method:"standard",shipping_fee:29.95,rental_total:85,total:114.95,status:"delivered",tracking_out:"9400111899560000000000",tracking_return:"9400111899560000000001"}
+  ]};
+}
+function demoLoad(){try{var s=JSON.parse(localStorage.getItem("tt-ops-demo"));if(s&&s.products)return s}catch(e){} var s=demoSeed();demoSave(s);return s}
+function demoSave(s){try{localStorage.setItem("tt-ops-demo",JSON.stringify(s||state))}catch(e){}}
+
+/* ---------- supabase REST ---------- */
+function sb(path,opts){
+  opts=opts||{};opts.headers=Object.assign({apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+CFG.supabaseAnonKey,"Content-Type":"application/json",Prefer:"return=representation"},opts.headers||{});
+  return fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/"+path,opts).then(function(r){
+    if(!r.ok)throw new Error("Supabase "+r.status);
+    return r.status===204?null:r.json();
+  });
+}
+function load(){
+  if(!LIVE){state=demoLoad();render();return Promise.resolve()}
+  return Promise.all([sb("products?select=*&order=name"),sb("bookings?select=*&order=created_at.desc")])
+    .then(function(r){state.products=r[0];state.bookings=r[1];setPill(true);render()})
+    .catch(function(e){console.warn(e);LIVE=false;state=demoLoad();setPill(false,"Demo mode (sync unreachable)");render()});
+}
+function setPill(live,txt){var p=$("#sync-pill");p.className="pill "+(live?"live":"demo");p.textContent=txt||(live?"● Live sync":"Demo mode");$("#demo-note").style.display=live?"none":"block"}
+function patchBooking(id,fields){
+  var b=state.bookings.filter(function(x){return x.id===id})[0];if(b)Object.assign(b,fields);render();
+  if(LIVE)sb("bookings?id=eq."+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify(fields)}).catch(function(e){alert("Sync failed: "+e.message);load()});
+  else demoSave();
+}
+function patchProduct(id,fields){
+  var p=state.products.filter(function(x){return x.id===id})[0];if(p)Object.assign(p,fields);
+  if(LIVE)sb("products?id=eq."+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify(fields)}).catch(function(e){alert("Sync failed: "+e.message);load()});
+  else demoSave();
+}
+
+/* ---------- render ---------- */
+function statusSelect(b){
+  return '<select data-booking="'+esc(b.id)+'" class="st">'+STATUSES.map(function(s){
+    return '<option value="'+s+'"'+(b.status===s?" selected":"")+'>'+LABEL[s]+'</option>'}).join("")+'</select>';
+}
+function render(){
+  var B=state.bookings,active=B.filter(function(b){return b.status!=="cancelled"});
+  var stats=[
+    ["Reservations",active.length],
+    ["To ship",B.filter(function(b){return["confirmed","packed"].indexOf(b.status)>-1}).length],
+    ["Out now",B.filter(function(b){return["shipped","delivered"].indexOf(b.status)>-1}).length],
+    ["Returns due",B.filter(function(b){return["delivered","returned","cleaning"].indexOf(b.status)>-1}).length],
+    ["Revenue",money(active.reduce(function(a,b){return a+Number(b.total||0)},0))],
+    ["Inventory ready",state.products.filter(function(p){return p.status==="available"}).length+" / "+state.products.length]
+  ];
+  $("#stats").innerHTML=stats.map(function(s){return '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>'}).join("");
+
+  $("#bookings").innerHTML=B.map(function(b){return '<tr><td><strong>'+esc(b.customer_name)+'</strong><br>'+esc(b.customer_email)+'</td><td>'+esc(b.product_name)+'</td><td>'+esc(b.event_date)+'</td><td>'+esc(b.size)+'<br>'+b.rental_days+' days</td><td>'+esc(b.shipping_method)+'<br>'+money(b.shipping_fee)+'</td><td><strong>'+money(b.total)+'</strong><br>rental '+money(b.rental_total)+'</td><td><span class="badge '+esc(b.status)+'">'+LABEL[b.status]+'</span><br>'+statusSelect(b)+'</td></tr>'}).join("");
+  $("#bookings-empty").style.display=B.length?"none":"block";
+
+  var q=B.filter(function(b){return["new","confirmed","packed"].indexOf(b.status)>-1});
+  $("#shipq").innerHTML=q.map(function(b){return '<tr><td><strong>'+esc(b.product_name)+'</strong><br>'+esc(b.customer_name)+' · event '+esc(b.event_date)+'</td><td>Outbound label + return label in box</td><td>'+esc(b.shipping_method)+' · '+money(b.shipping_fee)+'</td><td><input data-track-out="'+esc(b.id)+'" value="'+esc(b.tracking_out||"")+'" placeholder="USPS tracking"></td><td><input data-track-ret="'+esc(b.id)+'" value="'+esc(b.tracking_return||"")+'" placeholder="Return tracking"></td><td><button class="ghost" data-ship="'+esc(b.id)+'">Mark shipped</button></td></tr>'}).join("");
+  $("#shipq-empty").style.display=q.length?"none":"block";
+
+  var r=B.filter(function(b){return["shipped","delivered","returned","cleaning"].indexOf(b.status)>-1});
+  $("#returns").innerHTML=r.map(function(b){
+    var next={shipped:"delivered",delivered:"returned",returned:"cleaning",cleaning:"ready"}[b.status];
+    return '<tr><td><strong>'+esc(b.product_name)+'</strong></td><td>'+esc(b.customer_name)+'</td><td>'+esc(b.event_date)+'</td><td><span class="badge '+esc(b.status)+'">'+LABEL[b.status]+'</span></td><td>'+(next?'<button class="ghost" data-advance="'+esc(b.id)+'" data-next="'+next+'">Mark '+LABEL[next]+'</button>':"")+'</td></tr>'}).join("");
+  $("#returns-empty").style.display=r.length?"none":"block";
+
+  $("#inventory").innerHTML=state.products.map(function(p){return '<div class="pcard"><img src="'+esc(p.image)+'" alt="" loading="lazy"><div class="b"><div class="cat">'+esc(p.category)+'</div><h3>'+esc(p.name)+'</h3><div class="row"><input type="number" min="0" step="1" value="'+Number(p.price)+'" data-price="'+esc(p.id)+'" aria-label="Price"><select data-pstatus="'+esc(p.id)+'">'+["available","out","cleaning"].map(function(s){return '<option value="'+s+'"'+(p.status===s?" selected":"")+'>'+s+'</option>'}).join("")+'</select></div></div></div>'}).join("");
+
+  document.querySelectorAll("select.st").forEach(function(el){el.onchange=function(){patchBooking(el.dataset.booking,{status:el.value})}});
+  document.querySelectorAll("[data-ship]").forEach(function(el){el.onclick=function(){
+    var id=el.dataset.ship;
+    patchBooking(id,{status:"shipped",
+      tracking_out:document.querySelector('[data-track-out="'+id+'"]').value,
+      tracking_return:document.querySelector('[data-track-ret="'+id+'"]').value});}});
+  document.querySelectorAll("[data-advance]").forEach(function(el){el.onclick=function(){patchBooking(el.dataset.advance,{status:el.dataset.next})}});
+  document.querySelectorAll("[data-price]").forEach(function(el){el.onchange=function(){patchProduct(el.dataset.price,{price:Number(el.value)})}});
+  document.querySelectorAll("[data-pstatus]").forEach(function(el){el.onchange=function(){patchProduct(el.dataset.pstatus,{status:el.value})}});
+}
+$("#refresh").onclick=load;
+setPill(LIVE);
+load();
+if(LIVE)setInterval(load,15000); /* near-real-time sync poll */
+</script></body></html>
