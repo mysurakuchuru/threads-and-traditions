@@ -18,7 +18,7 @@
   --serif:"Cormorant Garamond",Georgia,serif; --sans:"Manrope",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--ivory);overflow-x:clip;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 img{max-width:100%;display:block}
@@ -107,7 +107,7 @@ header.on-dark .logo{color:#FFF8EE;--m1:#FFF8EE;--m2:#5C1A24;--m3:#C9973F}
 header.on-dark .btn-maroon{background:var(--ivory);color:var(--maroon)}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.28;mix-blend-mode:multiply;
   background-image:radial-gradient(rgba(74,20,32,.06) 1px,transparent 1px);background-size:26px 26px}
-.scene{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+.scene{position:absolute;inset:0;will-change:opacity;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
   align-items:center;gap:clamp(28px,4vw,72px);padding:104px clamp(56px,6vw,96px) 58px clamp(20px,9.5vw,146px);visibility:hidden}
 .scene:first-of-type{visibility:visible}
 .scene-copy{max-width:452px;position:relative;z-index:3}
@@ -141,7 +141,7 @@ header.on-dark .btn-maroon{background:var(--ivory);color:var(--maroon)}
 .scene-visual{position:relative;height:min(74svh,700px);z-index:2}
 .scene-visual.wide{height:min(74svh,700px);align-self:center}
 .arch.wide-arch{width:min(100%,580px)}
-.arch{position:absolute;inset:0;margin:auto;width:min(100%,580px);height:100%;overflow:hidden;
+.arch{position:absolute;inset:0;will-change:transform,opacity;margin:auto;width:min(100%,580px);height:100%;overflow:hidden;
   border-radius:999px 999px 10px 10px;background:linear-gradient(160deg,#8A5A33,var(--magenta) 55%,var(--maroon2));
   box-shadow:0 50px 100px rgba(44,12,20,.34),inset 0 0 0 1px rgba(251,245,234,.3)}
 .arch img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) contrast(1.04) sepia(.1) brightness(.99)}
@@ -1105,8 +1105,10 @@ gsap.from(scenes[0].querySelectorAll(".line-inner"),
 gsap.from(scenes[0].querySelector(".arch"),{clipPath:"inset(100% 0 0 0 round 999px)",duration:2,ease:"power2.inOut"});
 gsap.to("#hero-thread-path",{strokeDashoffset:0,duration:3.2,ease:"power2.inOut",delay:.5});
 
+var journeyPath=document.querySelector("#thread-journey-path"), needleDot=document.querySelector("#thread-needle"), journeyLen=0, lastIdx=-1;
+try{ journeyLen=journeyPath?journeyPath.getTotalLength():0; }catch(e){}
 var tl=gsap.timeline({defaults:{ease:"power1.inOut"},
-  scrollTrigger:{trigger:"#story",start:"top top",end:"+=700%",scrub:0.75,pin:"#stage",
+  scrollTrigger:{trigger:"#story",start:"top top",end:"+=540%",scrub:0.35,pin:"#stage",
     anticipatePin:1,invalidateOnRefresh:true,
     onUpdate:function(self){
       var p=self.progress, dur=tl.duration(), time=p*dur;
@@ -1121,18 +1123,17 @@ var tl=gsap.timeline({defaults:{ease:"power1.inOut"},
       header.classList.toggle("story-active",p<0.999);
       header.classList.toggle("on-dark",p<0.999&&
         (headerIdx===0||headerIdx===3||headerIdx===6||headerIdx===7));
-      var jp=document.querySelector("#thread-journey-path"), nd=document.querySelector("#thread-needle");
-      if(jp&&nd){ try{ var pt=jp.getPointAtLength(jp.getTotalLength()*p);
-        nd.setAttribute("cx",pt.x); nd.setAttribute("cy",pt.y); }catch(e){} }
+      if(journeyPath&&needleDot){ var pt=journeyPath.getPointAtLength(journeyLen*p);
+        needleDot.setAttribute("cx",pt.x); needleDot.setAttribute("cy",pt.y); }
       railFill.style.transform="scaleY("+p+")";
-      scenes.forEach(function(sc,i){
-        if(i===idx) sc.removeAttribute("inert"); else sc.setAttribute("inert","");
-      });
-      bigNum.textContent=CHAPTERS[idx].n;
-      progLabel.textContent="Chapter "+CHAPTERS[idx].n+" — "+CHAPTERS[idx].name;
-      dots.forEach(function(d,i){
-        d.classList.toggle("active",i+1===idx);
-      });
+      if(idx!==lastIdx){ lastIdx=idx;
+        scenes.forEach(function(sc,i){
+          if(i===idx) sc.removeAttribute("inert"); else sc.setAttribute("inert","");
+        });
+        bigNum.textContent=CHAPTERS[idx].n;
+        progLabel.textContent="Chapter "+CHAPTERS[idx].n+" — "+CHAPTERS[idx].name;
+        dots.forEach(function(d,i){ d.classList.toggle("active",i+1===idx); });
+      }
     },
     onRefresh:function(self){ storyTrigger=self; }
   }});
