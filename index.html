@@ -69,6 +69,7 @@ nav.main a:hover::after{transform:scaleX(1)}
 .btn-light{background:var(--ivory);color:var(--maroon)}
 .btn-sm{padding:12px 24px;font-size:.72rem}
 .bag{position:relative;background:none;border:0;cursor:pointer;color:var(--maroon);font-weight:800;font-size:.86rem;padding:8px 4px}
+.account-link{color:var(--maroon);font-weight:800;font-size:.86rem;padding:8px 4px;text-decoration:none;white-space:nowrap}
 .bag b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--maroon);color:#fff;font-size:.72rem;padding:0 5px;margin-left:4px;vertical-align:2px}
 
 /* ---------- storyboard stage ---------- */
@@ -102,7 +103,7 @@ nav.main a:hover::after{transform:scaleX(1)}
 @keyframes sparkle-float{0%,100%{transform:translateY(0) rotate(0deg);opacity:.55}50%{transform:translateY(-16px) rotate(40deg);opacity:1}}
 header.on-dark{background:transparent;box-shadow:none;backdrop-filter:none}
 header.story-active,header.story-active.scrolled{background:transparent;box-shadow:none;backdrop-filter:none}
-header.on-dark nav.main a,header.on-dark .bag{color:var(--ivory)}
+header.on-dark nav.main a,header.on-dark .bag,header.on-dark .account-link{color:var(--ivory)}
 header.on-dark .logo{color:#FFF8EE;--m1:#FFF8EE;--m2:#5C1A24;--m3:#C9973F}
 header.on-dark .btn-maroon{background:var(--ivory);color:var(--maroon)}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.28;mix-blend-mode:multiply;
@@ -359,6 +360,7 @@ footer ul a:hover,footer ul button:hover{color:var(--marigold)}
   .finale-logo .logo-name{font-size:.98rem}
   .finale-logo + .cta-row{margin-top:18px}
   .bag{font-size:.78rem;padding:8px 2px}
+  .account-link{font-size:.78rem;padding:8px 2px}
   header .btn{padding:11px 13px;font-size:.64rem;letter-spacing:.1em;white-space:nowrap}
   .scene{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:14px;padding:78px 58px 58px 22px}
   .scene-copy{max-width:100%}
@@ -432,6 +434,7 @@ footer ul a:hover,footer ul button:hover{color:var(--marigold)}
     <a href="#how">How Renting Works</a>
     <a href="#faq">FAQ</a>
   </nav>
+  <a class="account-link" id="account-link" href="account.html">Sign in</a>
   <button class="bag" id="bag-btn" type="button" aria-label="Your reservations">Reserved<b id="bag-count">0</b></button>
   <a class="btn btn-maroon btn-sm" href="#collections">Rent Now</a>
 </header>
@@ -972,9 +975,29 @@ function updateSummary(){
     "<br>Total due today: <strong>"+money(rent+ship)+"</strong>"+
     "<br>Refundable security deposit held on your card, released on return. Professional cleaning included. Your return label is in the box — just drop the parcel at USPS or schedule a free pickup.";
 }
+/* Customer account session (see account.html): header shows first name,
+   reserve form prefills name/email when signed in. */
+function ttSession(){
+  try { return JSON.parse(localStorage.getItem("tt_session")||"null"); } catch(e){ return null; }
+}
+(function(){
+  var s=ttSession(), link=$("#account-link");
+  if(s&&s.user&&link){
+    var meta=s.user.user_metadata||{};
+    var name=(meta.full_name||meta.name||"").split(" ")[0];
+    link.textContent=name||(s.user.email||"Account").split("@")[0];
+    link.setAttribute("aria-label","Your account");
+  }
+})();
 function openReserve(name,price,cat){
   reserveName=name; reservePrice=price; reserveCat=cat||""; lastFocus=document.activeElement;
   $("#reserve-shipping").value="standard";
+  var sess=ttSession();
+  if(sess&&sess.user){
+    var meta=sess.user.user_metadata||{};
+    if(!$("#reserve-name").value) $("#reserve-name").value=meta.full_name||meta.name||"";
+    if(!$("#reserve-email").value) $("#reserve-email").value=sess.user.email||"";
+  }
   $("#reserve-title").textContent=name;
   $("#reserve-sub").textContent="$"+price+" / 4-day rental · professionally cleaned · sizes for the whole family";
   var d=new Date(); d.setDate(d.getDate()+14);

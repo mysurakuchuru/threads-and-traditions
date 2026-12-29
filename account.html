@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Sign in or create your Threads and Traditions account — Indian wear rentals for every celebration in the USA.">
+<title>Your Account — Threads and Traditions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#FFF8EE; --ivory2:#F2E7D3; --maroon:#5C1A24; --maroon2:#2C0C14;
+  --gold:#C9973F; --gold2:#D8BC85; --marigold:#E9A13B;
+  --ink:#2A1712; --muted:#85685A; --line:rgba(92,26,36,.16);
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Manrope",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--ivory);
+  min-height:100svh;display:flex;flex-direction:column}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:3px;border-radius:6px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:20px clamp(18px,4vw,56px)}
+.logo{display:inline-flex;align-items:center;gap:13px;color:var(--maroon);text-decoration:none;white-space:nowrap}
+.logo-mark{height:48px;width:auto;display:block}
+.logo-text{display:flex;flex-direction:column}
+.logo-name{font-family:"Playfair Display",Georgia,serif;font-size:1.16rem;font-weight:500;line-height:.98}
+.logo-and{font-family:var(--serif);font-style:italic;font-size:.78em}
+.back{font-weight:700;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--maroon);text-decoration:none}
+main{flex:1;display:grid;place-items:center;padding:24px 18px 64px}
+.card{background:#FFFBF3;border:1px solid rgba(201,151,63,.45);border-radius:10px;
+  width:min(460px,100%);padding:38px 36px;box-shadow:0 30px 70px rgba(44,12,20,.14)}
+.eyebrow{font-weight:700;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin:0}
+h1{font-family:var(--serif);font-weight:500;font-size:2.2rem;color:var(--maroon);margin:8px 0 6px;line-height:1.05}
+.sub{color:var(--muted);margin:0 0 24px;font-size:.95rem;line-height:1.6}
+.tabs{display:flex;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:24px;background:var(--ivory)}
+.tabs button{flex:1;border:0;background:none;cursor:pointer;padding:11px;border-radius:999px;
+  font:inherit;font-weight:700;font-size:.85rem;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--maroon);color:var(--ivory)}
+.oauth{display:grid;gap:10px}
+.oauth a{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;
+  border:1px solid var(--line);border-radius:6px;padding:13px;font-weight:700;font-size:.95rem;background:#fff}
+.oauth a:hover{border-color:var(--gold)}
+.oauth svg{width:19px;height:19px;flex:none}
+.divider{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:.78rem;
+  letter-spacing:.14em;text-transform:uppercase;margin:22px 0 4px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+label{display:block;font-weight:700;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--maroon);margin:18px 0 8px}
+input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:6px;
+  background:#fff;color:var(--ink);font:inherit;font-size:1rem;min-height:50px}
+.btn{display:block;width:100%;margin-top:24px;border:0;cursor:pointer;border-radius:6px;
+  padding:15px;font:inherit;font-weight:800;font-size:.95rem;background:var(--maroon);color:var(--ivory)}
+.btn:hover{background:var(--maroon2)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn-ghost{background:none;border:1px solid var(--line);color:var(--maroon)}
+.btn-ghost:hover{background:var(--ivory2)}
+.msg{display:none;border-radius:6px;padding:13px 16px;font-size:.92rem;line-height:1.55;margin-top:20px}
+.msg.show{display:block}
+.msg.err{background:#FBEAE4;color:#7C2A1A;border:1px solid rgba(180,70,40,.35)}
+.msg.ok{background:#EDF3E4;color:#33501F;border:1px solid rgba(90,130,60,.35)}
+.forgot{display:block;margin:14px auto 0;background:none;border:0;cursor:pointer;
+  font:inherit;font-size:.88rem;color:var(--muted);text-decoration:underline}
+.hidden{display:none!important}
+.who{font-size:1.05rem;line-height:1.6;margin:0 0 4px}
+.who b{color:var(--maroon)}
+.res-list{display:grid;gap:12px;margin-top:18px}
+.res{border:1px solid var(--line);border-radius:8px;padding:15px 17px;background:var(--ivory)}
+.res b{color:var(--maroon)}
+.res .meta{color:var(--muted);font-size:.88rem;line-height:1.6;margin-top:3px}
+.pill{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  background:var(--ivory2);color:var(--maroon);border:1px solid rgba(201,151,63,.5);
+  border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:2px}
+.empty{color:var(--muted);line-height:1.65}
+footer{padding:22px;text-align:center;color:var(--muted);font-size:.85rem}
+@media (max-width:520px){.card{padding:30px 22px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html" aria-label="Threads and Traditions — home">
+    <svg class="logo-mark" viewBox="0 0 64 90" aria-hidden="true">
+      <path d="M32 2 C29 9 18 14 11 22 C5.5 28.5 2.5 36 2.5 46 L2.5 87.5 L61.5 87.5 L61.5 46 C61.5 36 58.5 28.5 53 22 C46 14 35 9 32 2 Z" fill="#5C1A24"/>
+      <rect x="31.15" y="6.5" width="1.7" height="18" fill="#FFF8EE"/>
+      <rect x="31.15" y="79" width="1.7" height="8.5" fill="#FFF8EE"/>
+      <path d="M25.2 25.2 Q32 29.4 38.8 25.2 L43.2 27.6 C45.4 31.8 47.4 35 49 38 C45.4 39.4 42.8 38.8 40.8 37.2 L39.2 45 L24.8 45 L23.2 37.2 C21.2 38.8 18.6 39.4 15 38 C16.6 35 18.6 31.8 20.8 27.6 Z" fill="#FFF8EE"/>
+      <path d="M24.8 48 L39.2 48 L52.5 76 Q32 81.8 11.5 76 Z" fill="#FFF8EE"/>
+      <path d="M29.5 10.5 C24 15 16.5 18.5 12.5 24.5 C9.5 29.5 8 35 8 44 L8 68 Q8 75.5 17 76.8 Q32 78.6 47 76.8 Q56 75.5 56 68 L56 44 C56 35 54.5 29.5 51.5 24.5 C47.5 18.5 40 15 34.5 10.5" fill="none" stroke="#C9973F" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="15.5" cy="52.5" r="2.5" fill="#C9973F"/><circle cx="48.5" cy="52.5" r="2.5" fill="#C9973F"/>
+    </svg>
+    <span class="logo-text"><span class="logo-name">Threads</span><span class="logo-name"><span class="logo-and">and</span> Traditions</span></span>
+  </a>
+  <a class="back" href="index.html#collections">← Rentals</a>
+</header>
+
+<main>
+  <div class="card">
+    <!-- Signed-out view -->
+    <div id="auth-view">
+      <p class="eyebrow">Your account</p>
+      <h1 id="auth-title">Welcome back</h1>
+      <p class="sub" id="auth-sub">Sign in to see your reservations and reserve faster.</p>
+
+      <div class="tabs" role="tablist" aria-label="Sign in or create account">
+        <button type="button" role="tab" id="tab-signin" aria-selected="true">Sign in</button>
+        <button type="button" role="tab" id="tab-signup" aria-selected="false">Create account</button>
+      </div>
+
+      <!-- Google / Apple: providers must be enabled in the Supabase dashboard
+           (Authentication → Providers) with OAuth client IDs from Google Cloud /
+           Apple Developer, and this page's URL added under Authentication →
+           URL Configuration → Redirect URLs. Until then these buttons will
+           return a "provider not enabled" error from Supabase. -->
+      <div class="oauth">
+        <a id="oauth-google" href="#">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+          Continue with Google
+        </a>
+        <a id="oauth-apple" href="#">
+          <svg viewBox="0 0 384 512" aria-hidden="true"><path fill="#000" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+          Continue with Apple
+        </a>
+      </div>
+
+      <div class="divider">or with email</div>
+
+      <form id="signin-form" autocomplete="on">
+        <label for="si-email">Email</label>
+        <input id="si-email" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="si-password">Password</label>
+        <input id="si-password" type="password" autocomplete="current-password" required placeholder="Your password">
+        <button class="btn" type="submit" id="si-btn">Sign in</button>
+        <button class="forgot" type="button" id="forgot-btn">Forgot your password?</button>
+      </form>
+
+      <form id="signup-form" class="hidden" autocomplete="on">
+        <label for="su-name">Your name</label>
+        <input id="su-name" type="text" autocomplete="name" required placeholder="Full name">
+        <label for="su-email">Email</label>
+        <input id="su-email" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="su-password">Create a password</label>
+        <input id="su-password" type="password" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters">
+        <button class="btn" type="submit" id="su-btn">Create account</button>
+      </form>
+
+      <div class="msg" id="auth-msg" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Signed-in view -->
+    <div id="account-view" class="hidden">
+      <p class="eyebrow">Your account</p>
+      <h1>Namaste<span id="who-name"></span></h1>
+      <p class="who">Signed in as <b id="who-email"></b></p>
+      <h2 style="font-family:var(--serif);font-weight:500;color:var(--maroon);font-size:1.5rem;margin:26px 0 0">My reservations</h2>
+      <div class="res-list" id="res-list"><p class="empty">Loading your reservations…</p></div>
+      <a class="btn" href="index.html#collections" style="text-align:center;text-decoration:none">Browse rentals</a>
+      <button class="btn btn-ghost" type="button" id="signout-btn">Sign out</button>
+      <div class="msg" id="account-msg" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</main>
+<footer>Threads and Traditions — Indian wear rentals for every celebration in the USA.</footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  "use strict";
+  var cfg = window.TT_CONFIG || {};
+  var BASE = (cfg.supabaseUrl || "").replace(/\/$/, "");
+  var KEY = cfg.supabaseAnonKey || "";
+  var $ = function(s){ return document.querySelector(s); };
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function msg(el, text, ok){
+    el.textContent = text;
+    el.className = "msg show " + (ok ? "ok" : "err");
+  }
+  function clearMsg(el){ el.className = "msg"; el.textContent = ""; }
+
+  /* ---------- session storage ---------- */
+  function saveSession(access, refresh, user){
+    try { localStorage.setItem("tt_session", JSON.stringify(
+      {access_token: access, refresh_token: refresh, user: user || null})); } catch(e){}
+  }
+  function loadSession(){
+    try { return JSON.parse(localStorage.getItem("tt_session") || "null"); } catch(e){ return null; }
+  }
+  function clearSession(){ try { localStorage.removeItem("tt_session"); } catch(e){} }
+
+  /* ---------- Supabase Auth REST helpers ---------- */
+  function authFetch(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({apikey: KEY, "Content-Type": "application/json"}, opts.headers || {});
+    return fetch(BASE + path, opts).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(body){
+        return {ok: r.ok, status: r.status, body: body};
+      });
+    });
+  }
+  function friendlyError(body, fallback){
+    var m = (body && (body.msg || body.message || body.error_description || body.error)) || "";
+    if (/invalid login credentials/i.test(m)) return "That email and password don't match. Please check and try again.";
+    if (/email not confirmed/i.test(m)) return "Please confirm your email first — check your inbox for the confirmation link, then sign in.";
+    if (/already registered|already exists/i.test(m)) return "An account with this email already exists. Try signing in instead.";
+    if (/password.*(at least|too short|weak)/i.test(m)) return "Please choose a longer password (at least 6 characters).";
+    if (/invalid.*email|unable to validate email/i.test(m)) return "That email address doesn't look right. Please check it.";
+    if (/rate limit|too many/i.test(m)) return "Too many attempts just now. Please wait a minute and try again.";
+    if (/provider.*not enabled|unsupported provider/i.test(m)) return "That sign-in option isn't switched on yet. Please use email and password for now.";
+    return m ? m : fallback;
+  }
+
+  /* ---------- tabs ---------- */
+  var mode = "signin";
+  function setMode(m){
+    mode = m;
+    $("#tab-signin").setAttribute("aria-selected", m === "signin");
+    $("#tab-signup").setAttribute("aria-selected", m === "signup");
+    $("#signin-form").classList.toggle("hidden", m !== "signin");
+    $("#signup-form").classList.toggle("hidden", m !== "signup");
+    $("#auth-title").textContent = m === "signin" ? "Welcome back" : "Join the celebration";
+    $("#auth-sub").textContent = m === "signin"
+      ? "Sign in to see your reservations and reserve faster."
+      : "Create an account to reserve outfits for the whole family.";
+    clearMsg($("#auth-msg"));
+  }
+  $("#tab-signin").addEventListener("click", function(){ setMode("signin"); });
+  $("#tab-signup").addEventListener("click", function(){ setMode("signup"); });
+
+  /* ---------- OAuth buttons ----------
+     Providers must be enabled in the Supabase dashboard
+     (Authentication → Providers → Google / Apple) with OAuth client IDs,
+     and <origin>/account.html added to Authentication → URL Configuration
+     → Redirect URLs. */
+  var redirectTo = location.origin + location.pathname;
+  $("#oauth-google").href = BASE + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(redirectTo);
+  $("#oauth-apple").href  = BASE + "/auth/v1/authorize?provider=apple&redirect_to="  + encodeURIComponent(redirectTo);
+
+  /* ---------- after sign-in ---------- */
+  function nextUrl(){
+    var n = new URLSearchParams(location.search).get("next");
+    // Only allow same-site relative paths.
+    if (n && /^[a-z0-9_\-.\/#?=&%]+$/i.test(n) && n.indexOf("//") === -1) return n;
+    return null;
+  }
+  function onSignedIn(session){
+    saveSession(session.access_token, session.refresh_token, session.user);
+    var n = nextUrl();
+    if (n) { location.href = n; return; }
+    showAccount(session);
+  }
+  function displayName(user){
+    if (!user) return "";
+    var meta = user.user_metadata || {};
+    return meta.full_name || meta.name || "";
+  }
+  function showAccount(session){
+    $("#auth-view").classList.add("hidden");
+    $("#account-view").classList.remove("hidden");
+    var user = session.user || {};
+    var name = displayName(user);
+    $("#who-name").textContent = name ? ", " + name.split(" ")[0] : "";
+    $("#who-email").textContent = user.email || "";
+    loadReservations(session, user.email || "");
+  }
+  function loadReservations(session, email){
+    var list = $("#res-list");
+    if (!email) { list.innerHTML = '<p class="empty">No reservations yet.</p>'; return; }
+    fetch(BASE + "/rest/v1/bookings?customer_email=eq." + encodeURIComponent(email) +
+          "&order=created_at.desc", {
+      headers: {apikey: KEY, Authorization: "Bearer " + (session.access_token || KEY)}
+    }).then(function(r){ return r.ok ? r.json() : []; }).then(function(rows){
+      if (!rows || !rows.length){
+        list.innerHTML = '<p class="empty">No reservations yet — when you reserve an outfit, it will appear here with its status.</p>';
+        return;
+      }
+      list.innerHTML = rows.map(function(b){
+        var total = b.total != null ? "$" + Number(b.total).toFixed(2) : "";
+        return '<div class="res"><b>' + esc(b.product_name) + '</b>' +
+          '<span class="pill">' + esc(b.status || "new") + '</span>' +
+          '<div class="meta">' +
+            (b.event_date ? "Event date: " + esc(b.event_date) + " · " : "") +
+            (b.rental_days ? esc(b.rental_days) + "-day rental · " : "") +
+            (b.size ? "Size: " + esc(b.size) + " · " : "") +
+            (total ? "Total: " + total : "") +
+            (b.tracking_out ? "<br>USPS tracking: " + esc(b.tracking_out) : "") +
+          '</div></div>';
+      }).join("");
+    }).catch(function(){
+      list.innerHTML = '<p class="empty">We couldn\'t load your reservations just now. Please refresh in a moment.</p>';
+    });
+  }
+
+  /* ---------- email + password ---------- */
+  $("#signin-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var btn = $("#si-btn"); btn.disabled = true; btn.textContent = "Signing in…";
+    clearMsg($("#auth-msg"));
+    authFetch("/auth/v1/token?grant_type=password", {
+      method: "POST",
+      body: JSON.stringify({email: $("#si-email").value.trim(), password: $("#si-password").value})
+    }).then(function(res){
+      btn.disabled = false; btn.textContent = "Sign in";
+      if (res.ok && res.body.access_token) onSignedIn(res.body);
+      else msg($("#auth-msg"), friendlyError(res.body, "We couldn't sign you in. Please try again."));
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = "Sign in";
+      msg($("#auth-msg"), "Network trouble — please check your connection and try again.");
+    });
+  });
+
+  $("#signup-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var btn = $("#su-btn"); btn.disabled = true; btn.textContent = "Creating account…";
+    clearMsg($("#auth-msg"));
+    authFetch("/auth/v1/signup", {
+      method: "POST",
+      body: JSON.stringify({
+        email: $("#su-email").value.trim(),
+        password: $("#su-password").value,
+        data: {full_name: $("#su-name").value.trim()}
+      })
+    }).then(function(res){
+      btn.disabled = false; btn.textContent = "Create account";
+      if (res.ok && res.body.access_token) {
+        onSignedIn(res.body); // email confirmation off — signed in straight away
+      } else if (res.ok && res.body.id) {
+        if (res.body.identities && res.body.identities.length === 0) {
+          setMode("signin");
+          msg($("#auth-msg"), "An account with this email already exists. Try signing in instead.");
+        } else {
+          setMode("signin");
+          $("#si-email").value = $("#su-email").value.trim();
+          msg($("#auth-msg"),
+            "Almost there — please check your email and tap the confirmation link, then sign in here.", true);
+        }
+      } else {
+        msg($("#auth-msg"), friendlyError(res.body, "We couldn't create your account. Please try again."));
+      }
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = "Create account";
+      msg($("#auth-msg"), "Network trouble — please check your connection and try again.");
+    });
+  });
+
+  $("#forgot-btn").addEventListener("click", function(){
+    var email = $("#si-email").value.trim();
+    if (!email) { msg($("#auth-msg"), "Enter your email above first, then tap “Forgot your password?”"); return; }
+    authFetch("/auth/v1/recover", {method: "POST", body: JSON.stringify({email: email})})
+      .then(function(){
+        msg($("#auth-msg"), "If an account exists for " + email + ", a password-reset link is on its way.", true);
+      }).catch(function(){
+        msg($("#auth-msg"), "Network trouble — please check your connection and try again.");
+      });
+  });
+
+  /* ---------- sign out ---------- */
+  $("#signout-btn").addEventListener("click", function(){
+    var s = loadSession();
+    var done = function(){
+      clearSession();
+      $("#account-view").classList.add("hidden");
+      $("#auth-view").classList.remove("hidden");
+      setMode("signin");
+      msg($("#auth-msg"), "You're signed out. See you at the next celebration.", true);
+    };
+    if (s && s.access_token) {
+      authFetch("/auth/v1/logout", {method: "POST",
+        headers: {Authorization: "Bearer " + s.access_token}}).then(done).catch(done);
+    } else done();
+  });
+
+  /* ---------- OAuth return + stored session ---------- */
+  function handleHash(){
+    if (!location.hash || location.hash.length < 2) return false;
+    var p = new URLSearchParams(location.hash.slice(1));
+    if (p.get("error") || p.get("error_description")) {
+      msg($("#auth-msg"), friendlyError(
+        {error_description: p.get("error_description") || p.get("error")},
+        "That sign-in didn't complete. Please try again."));
+      history.replaceState(null, "", location.pathname + location.search);
+      return true;
+    }
+    var access = p.get("access_token"), refresh = p.get("refresh_token");
+    if (!access) return false;
+    history.replaceState(null, "", location.pathname + location.search);
+    // Fetch the user profile for the fresh OAuth session.
+    authFetch("/auth/v1/user", {headers: {Authorization: "Bearer " + access}})
+      .then(function(res){
+        onSignedIn({access_token: access, refresh_token: refresh,
+                    user: res.ok ? res.body : null});
+      }).catch(function(){
+        onSignedIn({access_token: access, refresh_token: refresh, user: null});
+      });
+    return true;
+  }
+  function validateStored(){
+    var s = loadSession();
+    if (!s || !s.access_token) return;
+    authFetch("/auth/v1/user", {headers: {Authorization: "Bearer " + s.access_token}})
+      .then(function(res){
+        if (res.ok) {
+          s.user = res.body; saveSession(s.access_token, s.refresh_token, s.user);
+          showAccount(s);
+        } else if (s.refresh_token) {
+          // Access token expired — try one refresh.
+          authFetch("/auth/v1/token?grant_type=refresh_token", {
+            method: "POST", body: JSON.stringify({refresh_token: s.refresh_token})
+          }).then(function(r2){
+            if (r2.ok && r2.body.access_token) onSignedIn(r2.body);
+            else clearSession();
+          }).catch(function(){ /* keep stored session; user can retry */ });
+        } else clearSession();
+      }).catch(function(){
+        // Offline: show account from stored profile rather than logging out.
+        if (s.user) showAccount(s);
+      });
+  }
+  if (!BASE || !KEY) {
+    msg($("#auth-msg"), "Accounts aren't switched on yet — please check back soon.");
+  } else if (!handleHash()) {
+    validateStored();
+  }
+})();
+</script>
+</body>
+</html>
