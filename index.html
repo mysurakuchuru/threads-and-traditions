@@ -680,7 +680,7 @@ footer ul a:hover,footer ul button:hover{color:var(--marigold)}
   </div>
   <div class="chips" id="filter-chips" role="group" aria-label="Filter rentals by category"></div>
   <div class="product-grid" id="product-grid"></div>
-  <p class="deposit-note">Every rental includes professional cleaning, and a prepaid return label rides in the box. Round-trip USPS shipping is charged at checkout (from $24.95, by outfit weight). A refundable security deposit is held on your card and released when your outfit comes back to us.</p>
+  <p class="deposit-note">Every rental includes professional cleaning, and a prepaid return label rides in the box. One flat round-trip USPS shipping charge applies at checkout — $29.95 standard, $47.95 express, $84.95 rush overnight — paid by the customer, return label included. A refundable security deposit is held on your card and released when your outfit comes back to us.</p>
 </section>
 
 <!-- ================= HOW IT WORKS ================= -->
@@ -806,8 +806,9 @@ footer ul a:hover,footer ul button:hover{color:var(--marigold)}
       </select>
       <label for="reserve-shipping">Shipping (round trip, return label included)</label>
       <select id="reserve-shipping">
-        <option value="standard" selected>Standard — USPS Ground Advantage (2–5 business days)</option>
-        <option value="express">Express — USPS Priority Mail (1–3 business days)</option>
+        <option value="standard" selected>Standard — $29.95 round trip · USPS Ground Advantage (2–5 business days)</option>
+        <option value="express">Express — $47.95 round trip · USPS Priority Mail (1–3 business days)</option>
+        <option value="overnight">Rush — $84.95 · USPS Priority Mail Express overnight out, standard return label</option>
       </select>
       <div class="reserve-summary" id="reserve-summary"></div>
       <div class="reserve-actions">
@@ -873,7 +874,7 @@ var FAQS = [
   {q:"What if it doesn't fit?", a:"Tell us within 24 hours of delivery and we will swap your size free of charge where stock allows, or credit your rental toward another look. Between sizes? Reserve the larger size — our drapes, kurtas and lehengas are forgiving, and we include fit notes with every rental."},
   {q:"What if something gets damaged?", a:"Small mishaps happen at celebrations — a loose bead or a light stain is covered by our standard care. For significant damage we deduct only the actual repair cost from the deposit hold, and we always share photos and the estimate first."},
   {q:"Is cleaning really included?", a:"Yes. Every rental is professionally cleaned and pressed before it reaches you, and cleaning after your event is on us too. Please do not wash or dry-clean rentals yourself — just return them as they are."},
-  {q:"How does shipping and returning work?", a:"We ship anywhere in the USA with USPS, tracked door to door, timed to arrive before your event. Round-trip shipping is charged at checkout — from $24.95 for lighter outfits to $34.95 for family sets, with a Priority Mail express option — and it covers both directions: a prepaid return label is included in your box. Returning is simple: pop the outfit back in its box, attach the label, and drop it at any USPS location or schedule a free USPS pickup."},
+  {q:"How does shipping and returning work?", a:"We ship anywhere in the USA with USPS, tracked door to door, timed to arrive before your event. Shipping is one flat round-trip charge paid at checkout, same for every outfit: Standard $29.95 (USPS Ground Advantage, 2–5 business days), Express $47.95 (USPS Priority Mail, 1–3 business days), or Rush $84.95 (USPS Priority Mail Express overnight to you, standard return label). It covers both directions — a prepaid return label is included in your box, and we process both labels for you. Returning is simple: pop the outfit back in its box, attach the label, and drop it at any USPS location or schedule a free USPS pickup."},
   {q:"What if I return late?", a:"Life happens — message us and we will extend your rental at the daily rate where possible. Unannounced late returns are charged per extra day, since another family may be waiting for that outfit."},
   {q:"How far ahead should I reserve?", a:"For wedding season, Diwali, Eid and Navratri, reserving 3–6 weeks ahead gives you the full range — especially for family matching sets in several sizes. Need something sooner? Reserve anyway and we will confirm availability for your date right away."}
 ];
@@ -944,23 +945,21 @@ $("#bag-btn").addEventListener("click",function(){
 /* ---------- reserve modal ---------- */
 var modal=$("#reserve-modal"), reserveName="", reservePrice=0, reserveCat="", lastFocus=null;
 function rentalTotal(days){ return Math.round(reservePrice*(days===4?1:days===7?1.5:1.9)); }
-/* Round-trip USPS shipping, charged to the customer at checkout.
-   Covers outbound delivery + the prepaid return label in the box.
-   Tiers by outfit weight: light (kurta/saree/half-saree) $24.95,
-   heavy (lehenga/sherwani/bandhgala) $29.95, family sets $34.95.
-   Express (Priority Mail) adds $18. Based on USPS Ground Advantage
-   commercial rates (2-5 lb, mid zones, both directions). */
+/* One flat round-trip USPS freight charge for every outfit, paid by
+   the customer at checkout. Covers outbound delivery + the prepaid
+   return label in the box; we buy and process both labels.
+   Standard $29.95 (Ground Advantage), Express $47.95 (Priority Mail),
+   Rush $84.95 (Priority Mail Express overnight out, standard return). */
 function shippingFee(){
-  var base = reserveCat==="Family Matching Sets" ? 34.95
-    : (reserveCat==="Lehengas" || /sherwani|bandhgala/i.test(reserveName)) ? 29.95
-    : 24.95;
-  return $("#reserve-shipping").value==="express" ? base+18 : base;
+  var v=$("#reserve-shipping").value;
+  return v==="express" ? 47.95 : v==="overnight" ? 84.95 : 29.95;
 }
 function money(n){ return "$"+n.toFixed(2); }
 function updateSummary(){
   var days=+$("#reserve-length").value, date=$("#reserve-date").value;
   var rent=rentalTotal(days), ship=shippingFee();
-  var method=$("#reserve-shipping").value==="express" ? "USPS Priority Mail" : "USPS Ground Advantage";
+  var sv=$("#reserve-shipping").value;
+  var method=sv==="express" ? "USPS Priority Mail" : sv==="overnight" ? "USPS Priority Mail Express overnight + standard return" : "USPS Ground Advantage";
   $("#reserve-summary").innerHTML=
     days+"-day rental: <strong>"+money(rent)+"</strong>"+
     (date?" · event date <strong>"+date+"</strong>":"")+
