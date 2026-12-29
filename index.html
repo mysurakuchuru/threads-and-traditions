@@ -970,6 +970,7 @@ function updateSummary(){
 }
 function openReserve(name,price,cat){
   reserveName=name; reservePrice=price; reserveCat=cat||""; lastFocus=document.activeElement;
+  $("#reserve-shipping").value="standard";
   $("#reserve-title").textContent=name;
   $("#reserve-sub").textContent="$"+price+" / 4-day rental · professionally cleaned · sizes for the whole family";
   var d=new Date(); d.setDate(d.getDate()+14);
