@@ -1,4 +1,4 @@
-# Threads and Traditions
+# Drape Destination
 
 Indian-wear **rental** website for the whole family — celebrations across the USA.
 Single-file static site (`index.html`, images inlined). No build step.
